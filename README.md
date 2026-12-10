@@ -26,3 +26,18 @@ Yahoo Finance (via yfinance), Google News RSS.
 
 ## Models and tools
 Google Gemini API. Streamlit. Code written with the help of an AI assistant (Claude).
+
+## Tests
+    pip install pytest
+    python -m pytest -q
+
+Tests use a fake model, so they need no API key or network. They cover ticker handling,
+manipulation rules, source screening, quote verification, probability limits, risk limits
+and page loading.
+
+## Accessibility
+- Every input has a text label and help text.
+- The price chart has a text summary and a data table.
+- Results and rejections are stated in words, not by colour alone.
+- Explanations are available in English, Hindi or Hinglish.
+- Not yet tested with a screen reader.

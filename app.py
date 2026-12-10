@@ -4,8 +4,10 @@ import streamlit as st
 
 import core
 
-st.set_page_config(page_title="Signal Desk", page_icon="📡", layout="wide")
-st.title("📡 Signal Desk")
+st.set_page_config(page_title="Signal Desk: stock research for beginners", layout="wide")
+st.title("Signal Desk")
+st.write("Research an Indian stock in four steps: enter your key and an NSE symbol in the "
+         "sidebar, press Run research, read the summary, then check the evidence.")
 st.warning("Education and research only. Not investment advice. Paper trades only. "
            "No returns are promised. Markets can cause losses.")
 
@@ -18,16 +20,20 @@ def secret(name):
 
 
 with st.sidebar:
-    key = secret("GEMINI_API_KEY") or st.text_input("Gemini API key", type="password")
-    ticker = core.normalise_ticker(st.text_input("NSE symbol", "RELIANCE"))
-    language = st.selectbox("Explain in", ["English", "Hindi", "Hinglish"])
-    capital = st.number_input("Paper capital (₹)", 10000, 10_000_000, 100000, 10000)
+    key = secret("GEMINI_API_KEY") or st.text_input("Gemini API key", type="password",
+        help="Get a key from Google AI Studio. It is not saved by this app.")
+    ticker = core.normalise_ticker(st.text_input(
+        "NSE stock symbol", "RELIANCE", help="Example: RELIANCE, TCS or INFY"))
+    language = st.selectbox("Explain in", ["English", "Hindi", "Hinglish"],
+                            help="Language of the plain explanation")
+    capital = st.number_input("Paper capital (₹)", 10000, 10_000_000, 100000, 10000,
+                              help="Pretend money. No real trades are made.")
     run = st.button("Run research", type="primary")
 
 st.session_state.setdefault("added", [])
 st.session_state.setdefault("portfolio", {})
 
-with st.expander("➕ Add an item to the feed (rate hike, rumour, document)"):
+with st.expander("Add an item to the feed (rate hike, rumour, document)"):
     with st.form("add", clear_on_submit=True):
         text = st.text_area("News or document text")
         url = st.text_input("Source URL (optional)")
@@ -79,23 +85,33 @@ st.metric("Chance of beating Nifty 50 in 4 weeks", f"{p}%",
 st.caption("A model estimate that has not been back-tested.")
 st.write(r["verdict"].get("thesis", ""))
 st.write("**What would change this view:** " + str(r["verdict"].get("what_would_change_my_mind", "")))
-st.line_chart(r["close"])
+close = r["close"]
+st.subheader("Price over the last year")
+st.line_chart(close, x_label="Date", y_label="Closing price (INR)")
+move = "rose" if close.iloc[-1] >= close.iloc[0] else "fell"
+st.write(f"Text summary of the chart: the closing price {move} from "
+         f"₹{close.iloc[0]:,.2f} to ₹{close.iloc[-1]:,.2f}. Lowest ₹{close.min():,.2f}, "
+         f"highest ₹{close.max():,.2f}.")
+with st.expander("View price data as a table"):
+    st.dataframe(close.rename("Closing price (INR)"))
 
 debate_tab, shield_tab, risk_tab, source_tab = st.tabs(
     ["Debate", f"Rejected ({len(r['rejected'])})", "Paper portfolio", "Sources"])
 
 with debate_tab:
     for name, claims in r["views"].items():
-        st.markdown(f"### {name}")
+        st.subheader(f"{name} view")
+        if not claims:
+            st.write("No verified claims from this agent.")
         for c in claims:
             st.write(f"- {c['claim']}")
-            link = f" ([{c['source_id']}]({c['url']}))" if c["url"] else f" ({c['source_id']})"
+            link = f" ([Open source {c['source_id']} for this quote]({c['url']}))" if c["url"] else f" ({c['source_id']})"
             st.caption(f"“{c['quote']}”{link}")
     st.caption(f"{len(r['dropped'])} claim(s) removed: quote not found in the cited source.")
 
 with shield_tab:
     for s in r["rejected"]:
-        st.error(f"{s['id']}: {s['title']}\n\nReason: {s['reason']}")
+        st.error(f"Rejected source {s['id']}: {s['title']}\n\nReason: {s['reason']}")
     if not r["rejected"]:
         st.success("Nothing rejected in this run.")
 
