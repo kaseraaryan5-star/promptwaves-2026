@@ -8,7 +8,11 @@ A small multi-agent research desk for Indian stocks, built solo during PromptWav
  
 ## Demo
  
-[Watch the 80-second demo video](demo.mp4)
+
+
+https://github.com/user-attachments/assets/5ad3c926-d869-4f4b-b609-d9840e923c02
+
+
  
 ![Signal Desk result for RELIANCE.NS: 48% chance of beating Nifty 50 in 4 weeks, with a text explanation and a one-year price chart](result.png)
  
