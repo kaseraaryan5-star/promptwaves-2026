@@ -128,6 +128,12 @@ with risk_tab:
     c.metric("Worst fall in 1 year", f"{plan['max_drawdown']:.0%}")
     st.write(f"Limits: 10% per stock, 25% per sector ({sector}). "
              f"Stress test: a 20% fall loses about ₹{plan['stress_loss']:,.0f}.")
+    if p <= 50:
+        st.info("No position suggested: the estimate is 50% or below, so the model sees no edge.")
+    elif plan["shares"] == 0:
+        st.info("The suggested position is too small to buy even one share with this paper capital.")
+    if sector == "Unknown":
+        st.caption("Sector data was not available from Yahoo Finance, so all such stocks share one sector limit.")
     if st.button("Add to paper portfolio", disabled=plan["shares"] == 0):
         held[r["ticker"]] = {"sector": sector, "shares": plan["shares"], "value": plan["value"]}
     if held:
