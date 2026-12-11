@@ -60,7 +60,10 @@ def fetch_sources(ticker):
                  f"52 week high {close.max():.2f}, low {close.min():.2f}."),
     }]
 
-    info = stock.info or {}
+    try:
+        info = stock.info or {}
+    except Exception:
+        info = {}
     keys = {"sector": "Sector", "trailingPE": "Trailing PE", "priceToBook": "Price to book",
             "revenueGrowth": "Revenue growth", "earningsGrowth": "Earnings growth",
             "debtToEquity": "Debt to equity", "returnOnEquity": "Return on equity"}
