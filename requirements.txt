@@ -2,4 +2,10 @@ streamlit
 google-genai
 yfinance
 feedparser
+fastapi
+uvicorn
+pydantic
+python-dotenv
+upstash-redis
+httpx
 pytest

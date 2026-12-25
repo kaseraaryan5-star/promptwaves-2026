@@ -76,3 +76,11 @@ Tests use a fake model, so they need no API key or network. They cover ticker ha
 - Results and rejections are stated in words, not by colour alone.
 - Explanations are available in English, Hindi or Hinglish.
 - Not yet tested with a screen reader.
+
+## Production Upgrades (v2.0.0)
+
+- **Async FastAPI Backend (`api.py`):** Non-blocking `/research`, `/research/stream`, `/screen`, and `/stats` routes powered by `asyncio.to_thread`.
+- **SSE Pipeline Streaming (`POST /research/stream`):** Streams real-time progress frames (`fetch` -> `screen` -> `debate` -> `done`) to clients.
+- **Upstash Redis Caching (`cache.py`):** Caches `(ticker, language, capital)` multi-agent research reports with automatic fallback.
+- **Per-IP Rate Limiting & JSON Logs (`middleware.py`):** Sliding-window `429` spam protection and structured JSON request tracing (`X-Request-ID`).
+- **Docker & Automated CI (`test_api.py`):** Containerized deployment via `docker-compose.yml` and full `pytest` coverage across core logic, UI, and API routes.
