@@ -28,7 +28,7 @@ jobs:
                   for url in URLS:
                       print("Visiting:", url)
                       await page.goto(url, wait_until="networkidle", timeout=60000)
-                      btn = page.locator("button:has-text('Yes, get this app back up!')")
+                      btn = page.frame_locator("iframe").locator("button:has-text('Yes, get this app back up!')")
                       if await btn.count() > 0:
                           print("Waking up sleeping app:", url)
                           await btn.first.click()
