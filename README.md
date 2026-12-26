@@ -84,3 +84,15 @@ Tests use a fake model, so they need no API key or network. They cover ticker ha
 - **Upstash Redis Caching (`cache.py`):** Caches `(ticker, language, capital)` multi-agent research reports with automatic fallback.
 - **Per-IP Rate Limiting & JSON Logs (`middleware.py`):** Sliding-window `429` spam protection and structured JSON request tracing (`X-Request-ID`).
 - **Docker & Automated CI (`test_api.py`):** Containerized deployment via `docker-compose.yml` and full `pytest` coverage across core logic, UI, and API routes.
+
+
+---
+
+## 📊 What's New in v3.0.0 (Multi-Ticker Screener & Deterministic Backtest Engine)
+
+1. **Multi-Ticker Batch Screener (`POST /v3/screen` & `quant_engine.py`):**
+   - Ranks multi-stock watchlists by annualized Sharpe ratio and total return while allocating inverse-volatility position weights capped by `max_single_weight`.
+2. **Deterministic Strategy Backtester (`POST /v3/backtest`):**
+   - Simulates SMA crossover strategies with deterministic equity curves, win-rate tracking, annualized Sharpe ratio, and maximum drawdown telemetry.
+3. **28 Automated Pytest CI Checks (`test_v3_quant.py`):**
+   - Full regression coverage across guardrails, quote verification, SSE streaming, Redis caching, multi-ticker screening, and strategy backtesting.

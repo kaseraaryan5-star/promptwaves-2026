@@ -146,3 +146,46 @@ with source_tab:
         st.caption(s["text"])
     st.download_button("Download report (JSON)", json.dumps(
         {k: v for k, v in r.items() if k != "close"}, default=str, indent=2), "report.json")
+
+
+# --- v3.0.0: Multi-Ticker Screener & Strategy Backtest Simulator ---
+st.divider()
+with st.expander("📊 v3.0.0: Multi-Ticker Screener & Deterministic Strategy Backtest", expanded=False):
+    st.caption(
+        "Rank a multi-stock watchlist by annualized Sharpe ratio & inverse-volatility risk weights, "
+        "or run a deterministic SMA crossover backtest with equity curve & max drawdown telemetry."
+    )
+    from quant_engine import run_strategy_backtest, screen_tickers
+
+    tab_screen, tab_bt = st.tabs(["Multi-Ticker Screener", "Strategy Backtest"])
+
+    with tab_screen:
+        if st.button("Run NSE Watchlist Risk Screener", key="v3_screen_btn"):
+            sample_universe = [
+                {"ticker": "TCS.NS", "prices": [3800, 3840, 3890, 3950, 4020, 4100]},
+                {"ticker": "RELIANCE.NS", "prices": [2800, 2825, 2860, 2840, 2910, 2980]},
+                {"ticker": "INFY.NS", "prices": [1500, 1480, 1520, 1470, 1510, 1490]},
+            ]
+            res = screen_tickers(sample_universe)
+            st.success(f"Top Risk-Adjusted Pick: **{res['top_pick']}** (Screened {res['screened_count']} tickers)")
+            st.dataframe(res["rankings"], use_container_width=True)
+
+    with tab_bt:
+        bt_ticker = st.text_input("Ticker", value="RELIANCE.NS", key="v3_bt_ticker")
+        col_a, col_b = st.columns(2)
+        short_w = col_a.number_input("Short SMA Window", min_value=2, max_value=10, value=2, key="v3_sw")
+        long_w = col_b.number_input("Long SMA Window", min_value=3, max_value=20, value=4, key="v3_lw")
+        if st.button("Run Deterministic Backtest", key="v3_bt_btn"):
+            bt = run_strategy_backtest(
+                ticker=bt_ticker,
+                prices=[2800, 2810, 2825, 2850, 2890, 2940, 2980, 3030],
+                short_window=int(short_w),
+                long_window=int(long_w),
+                initial_capital=100000.0,
+            )
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Final Equity", f"₹{bt['final_equity']:,.0f}")
+            c2.metric("Total Return", f"{bt['total_return_pct']}%")
+            c3.metric("Sharpe Ratio", bt["sharpe_ratio"])
+            c4.metric("Max Drawdown", f"{bt['max_drawdown_pct']}%")
+            st.line_chart(bt["equity_curve"])

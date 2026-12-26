@@ -23,7 +23,7 @@ load_dotenv()
 app = FastAPI(
     title="Signal Desk API",
     description="Guarded Multi-Agent Stock Research Backend with Citation Verification, SSE Streaming & Redis Cache",
-    version="2.0.0",
+    version="3.0.0",
 )
 
 app.add_middleware(GuardrailObservabilityMiddleware)
@@ -178,3 +178,42 @@ async def research_stream_endpoint(req: ResearchRequest):
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+# --- v3.0.0: Multi-Ticker Screener & Deterministic Backtest Endpoints ---
+from typing import Any, Dict, List
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
+from quant_engine import run_strategy_backtest, screen_tickers
+
+class TickerSeries(BaseModel):
+    ticker: str
+    prices: List[float] = Field(..., min_length=2)
+
+class ScreenRequest(BaseModel):
+    universe: List[TickerSeries] = Field(..., min_length=1)
+    max_single_weight: float = Field(default=0.40, gt=0.0, le=1.0)
+
+class BacktestRequest(BaseModel):
+    ticker: str
+    prices: List[float] = Field(..., min_length=6)
+    short_window: int = Field(default=3, ge=2)
+    long_window: int = Field(default=5, ge=3)
+    initial_capital: float = Field(default=100000.0, gt=0.0)
+
+@app.post("/v3/screen")
+async def v3_screen_universe(req: ScreenRequest):
+    return screen_tickers([u.model_dump() for u in req.universe], max_single_weight=req.max_single_weight)
+
+@app.post("/v3/backtest")
+async def v3_backtest_strategy(req: BacktestRequest):
+    try:
+        return run_strategy_backtest(
+            ticker=req.ticker,
+            prices=req.prices,
+            short_window=req.short_window,
+            long_window=req.long_window,
+            initial_capital=req.initial_capital,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
